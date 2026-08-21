@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecurrenceType {
+  once
+  every_n_minutes
+  hourly
+  daily
+  weekly
+  monthly
+  yearly
+  specific_date
+}
+
+model Reminder {
+  id             String         @id @default(uuid())
+  userName       String
+  title          String
+  details        String?
+  recurrenceType RecurrenceType
+  intervalValue  Int?           // For every_n_minutes recurrence type
+  nextTriggerAt  DateTime
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([userName])
+  @@index([isActive, nextTriggerAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userName  String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userName])
+}
